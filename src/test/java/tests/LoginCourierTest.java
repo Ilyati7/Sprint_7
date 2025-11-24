@@ -60,18 +60,9 @@ public class LoginCourierTest extends BaseTest {
 
         Response response = CourierSteps.loginCourier(loginData);
 
-        // Более гибкая проверка для нестабильного окружения
-        int statusCode = response.statusCode();
-
-        if (statusCode == HTTP_BAD_REQUEST) {
-            response.then().body("message", equalTo("Недостаточно данных для входа"));
-        } else if (statusCode == HTTP_GATEWAY_TIMEOUT) {
-            // Пропускаем тест при таймауте
-            org.junit.Assume.assumeTrue("Сервер недоступен (504)", false);
-        } else {
-            // Для неизвестных кодов делаем мягкую проверку
-            response.then().statusCode(anyOf(is(HTTP_BAD_REQUEST), is(HTTP_NOT_FOUND)));
-        }
+       response.then()
+               .statusCode(HTTP_BAD_REQUEST)
+               .body("message", equalTo("Недостаточно данныхдля входа"));
     }
 
     @Test
@@ -84,18 +75,9 @@ public class LoginCourierTest extends BaseTest {
 
         Response response = CourierSteps.loginCourier(loginData);
 
-        // Более гибкая проверка для нестабильного окружения
-        int statusCode = response.statusCode();
-
-        if (statusCode == HTTP_BAD_REQUEST) {
-            response.then().body("message", equalTo("Недостаточно данных для входа"));
-        } else if (statusCode == HTTP_GATEWAY_TIMEOUT) {
-            // Пропускаем тест при таймауте
-            org.junit.Assume.assumeTrue("Сервер недоступен (504)", false);
-        } else {
-            // Для неизвестных кодов делаем мягкую проверку
-            response.then().statusCode(anyOf(is(HTTP_BAD_REQUEST), is(HTTP_NOT_FOUND)));
-        }
+      response.then()
+              .statusCode(HTTP_BAD_REQUEST)
+              .body("message", equalTo("Недостаточно данных для входа"));
     }
 
     @Test
@@ -135,23 +117,28 @@ public class LoginCourierTest extends BaseTest {
     @After
     @Step("Удаление тестового курьера")
     public void tearDown() {
-        if (courierId == null && testCourier != null) {
-            // Получаем ID курьера
-            LoginCourierSystem loginData = new LoginCourierSystem(
-                    testCourier.getLogin(),
-                    testCourier.getPassword()
-            );
-            Response loginResponse = CourierSteps.loginCourier(loginData);
-
-            if (loginResponse.statusCode() == HTTP_OK) {
-                courierId = loginResponse.jsonPath().getInt("id");
-            }
+        if (courierId == null) {
+            getCourierIdForCleanup();
         }
 
         if (courierId != null) {
             CourierSteps.deleteCourier(courierId)
                     .then()
                     .statusCode(HTTP_OK);
+        }
+    }
+    @Step
+    private void getCourierIdForCleanup(){
+        if (testCourier != null) {
+            LoginCourierSystem loginData = new LoginCourierSystem(
+                    testCourier.getLogin(),
+                    testCourier.getPassword()
+            );
+            Response loginResponse = CourierSteps.loginCourier(loginData);
+
+            if (loginResponse.statusCode() == HTTP_OK){
+                courierId = loginResponse.jsonPath().getInt("id");
+            }
         }
     }
 }
