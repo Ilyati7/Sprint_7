@@ -19,7 +19,6 @@ import static org.hamcrest.MatcherAssert.assertThat;
 public class LoginCourierTest extends BaseTest {
 
     private CourierModel testCourier;
-    private Integer courierId;
 
     @Before
     @Step("Создание тестового курьера")
@@ -46,7 +45,7 @@ public class LoginCourierTest extends BaseTest {
                 .statusCode(HTTP_OK)
                 .body("id", notNullValue());
 
-        courierId = response.jsonPath().getInt("id");
+        int courierId = response.jsonPath().getInt("id");
         assertThat(courierId, not(0));
     }
 
@@ -60,9 +59,9 @@ public class LoginCourierTest extends BaseTest {
 
         Response response = CourierSteps.loginCourier(loginData);
 
-       response.then()
-               .statusCode(HTTP_BAD_REQUEST)
-               .body("message", equalTo("Недостаточно данныхдля входа"));
+        response.then()
+                .statusCode(HTTP_BAD_REQUEST)
+                .body("message", equalTo("Недостаточно данных для входа"));
     }
 
     @Test
@@ -75,9 +74,9 @@ public class LoginCourierTest extends BaseTest {
 
         Response response = CourierSteps.loginCourier(loginData);
 
-      response.then()
-              .statusCode(HTTP_BAD_REQUEST)
-              .body("message", equalTo("Недостаточно данных для входа"));
+        response.then()
+                .statusCode(HTTP_BAD_REQUEST)
+                .body("message", equalTo("Недостаточно данных для входа"));
     }
 
     @Test
@@ -117,27 +116,19 @@ public class LoginCourierTest extends BaseTest {
     @After
     @Step("Удаление тестового курьера")
     public void tearDown() {
-        if (courierId == null) {
-            getCourierIdForCleanup();
-        }
-
-        if (courierId != null) {
-            CourierSteps.deleteCourier(courierId)
-                    .then()
-                    .statusCode(HTTP_OK);
-        }
-    }
-    @Step
-    private void getCourierIdForCleanup(){
         if (testCourier != null) {
+            // Получаем ID курьера для удаления
             LoginCourierSystem loginData = new LoginCourierSystem(
                     testCourier.getLogin(),
                     testCourier.getPassword()
             );
             Response loginResponse = CourierSteps.loginCourier(loginData);
 
-            if (loginResponse.statusCode() == HTTP_OK){
-                courierId = loginResponse.jsonPath().getInt("id");
+            if (loginResponse.statusCode() == HTTP_OK) {
+                int courierId = loginResponse.jsonPath().getInt("id");
+                CourierSteps.deleteCourier(courierId)
+                        .then()
+                        .statusCode(HTTP_OK);
             }
         }
     }

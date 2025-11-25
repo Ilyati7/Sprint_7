@@ -16,7 +16,6 @@ import static org.hamcrest.CoreMatchers.*;
 
 public class CreateCourierTest extends BaseTest {
 
-    private Integer courierId;
     private CourierModel testCourier;
 
     @Test
@@ -48,7 +47,7 @@ public class CreateCourierTest extends BaseTest {
 
         response.then()
                 .statusCode(HTTP_CONFLICT)
-                .body("message", equalTo("Этот логин уже используется")); // ИСПРАВЛЕНО
+                .body("message", equalTo("Этот логин уже используется"));
     }
 
     @Test
@@ -86,7 +85,7 @@ public class CreateCourierTest extends BaseTest {
     @After
     @Step("Удаление тестового курьера")
     public void tearDown() {
-        if (testCourier != null && courierId == null) {
+        if (testCourier != null) {
             // Получаем ID курьера для удаления
             LoginCourierSystem loginData = new LoginCourierSystem(
                     testCourier.getLogin(),
@@ -95,14 +94,11 @@ public class CreateCourierTest extends BaseTest {
             Response loginResponse = CourierSteps.loginCourier(loginData);
 
             if (loginResponse.statusCode() == HTTP_OK) {
-                courierId = loginResponse.jsonPath().getInt("id");
+                int courierId = loginResponse.jsonPath().getInt("id");
+                CourierSteps.deleteCourier(courierId)
+                        .then()
+                        .statusCode(HTTP_OK);
             }
-        }
-
-        if (courierId != null) {
-            CourierSteps.deleteCourier(courierId)
-                    .then()
-                    .statusCode(HTTP_OK);
         }
     }
 }
